@@ -1,0 +1,13 @@
+/* Marca y gráficos originales; jerarquía de la edición descriptiva. */
+.descriptive-details {margin:24px 0;padding:18px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.descriptive-details>summary {cursor:pointer;font-size:.88rem;font-weight:700;color:var(--navy);line-height:1.6}
+.descriptive-summary {margin-top:22px}
+.descriptive-summary-row {padding:12px 0;border-bottom:1px solid var(--line)}
+.descriptive-summary-row dt {font-weight:700;font-size:.8rem;color:var(--navy);margin-bottom:5px}
+.descriptive-summary-row dd {margin:0;font-size:.92rem;line-height:1.6;overflow-wrap:anywhere}
+.descriptive-details .drow {overflow-wrap:anywhere}
+.edition-top-note {color:var(--muted);font-size:.78rem}
+.ux-price-band:not(button) {cursor:default}
+.ux-refining {display:none}
+summary:focus-visible {outline:3px solid #e9aa63;outline-offset:4px}
+@media(max-width:600px){.topbar .crumb {font-size:.7rem}.descriptive-details{padding:14px}.descriptive-summary-row dd{font-size:.86rem}}

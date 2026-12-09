@@ -1,0 +1,38 @@
+name: Cursos descriptiva navegador
+on:
+  pull_request:
+    paths:
+      - "src/descriptiva/**"
+      - "scripts/build_descriptiva.py"
+      - "tests/*descriptiva*"
+      - ".github/workflows/descriptiva-ui.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  descriptiva-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Compilar edición y comprobar datos originales
+        run: |
+          python -m scripts.build_descriptiva
+          python -m unittest discover -s tests -q
+      - name: Preparar Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Probar edición en navegador
+        run: node tests/descriptiva.e2e.cjs
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: cursos-descriptiva-candidato-y-capturas
+          path: |
+            dist/descriptiva/
+            dist/descriptiva-test-results/
+          retention-days: 14
