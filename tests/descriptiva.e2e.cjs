@@ -38,6 +38,8 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
    await page.locator('#offerQuery').fill(id);
    await page.locator('#offerResults [data-open="'+id+'"]').first().click();
    assert.ok(await page.locator('.descriptive-summary').innerText());
+   const displayedDate=await page.locator('.descriptive-summary-row').filter({hasText:'Fecha de consulta'}).locator('dd').innerText();
+   assert.ok(!/^\d{5}$/.test(displayedDate),'fecha serial sin formatear');
    assert.equal(await page.locator('.descriptive-details').getAttribute('open'),null);
    await page.locator('.descriptive-details>summary').click();
    const original=DB.Oferta.rows.find(r=>r[0]===id);

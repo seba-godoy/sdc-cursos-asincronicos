@@ -6,6 +6,7 @@ function renderPrices(){
  // los filtros interactivos permanecen en Oferta existente.
  const prices=oxShowPrices(ox.records,ox.records,null)
    .replace('Filtrar por banda de precio','Distribución por banda de precio')
+   .replace(/El filtro de bandas solo se aplica a esas (\d+) fichas comparables\./,'La distribución reúne únicamente esas $1 fichas comparables.')
    .replace(/<button class="ux-price-band"[^>]*>/g,'<div class="ux-price-band">')
    .replace(/<\/button>/g,'</div>');
  return `${head('Precios observados','Importes registrados en las fuentes, con su modalidad, unidad de cobro y fecha de consulta. Son precios observados al corte del estudio, no tarifas vigentes garantizadas.','Investigación documental · Precios')}
@@ -47,6 +48,9 @@ function displayDetail(id){
  const headers=DB[x.tab].headers;
  const main=x.tab==='Oferta'?x.raw[3]:x.tab==='Demanda'?x.raw[1]:x.raw[2];
  const value=i=>x.raw[i]===null||x.raw[i]===undefined||x.raw[i]===''?'Sin dato publicado':String(x.raw[i]);
+ const dateValue=i=>typeof x.raw[i]==='number'&&x.raw[i]>=20000&&x.raw[i]<=80000
+  ?new Date(Date.UTC(1899,11,30)+x.raw[i]*86400000).toLocaleDateString('es-CL',{day:'2-digit',month:'short',year:'numeric',timeZone:'UTC'})
+  :value(i);
  const line=(label,text)=>`<div class="descriptive-summary-row"><dt>${esc(label)}</dt><dd>${esc(text)}</dd></div>`;
  let summary='';
  if(x.tab==='Oferta'){
@@ -54,11 +58,11 @@ function displayDetail(id){
   summary=line('Proveedor',value(1))+line('Qué ofrece',value(4))+line('Público declarado',value(6))+
    (classified?line('Evidencia del público',classified.evidence):'')+line('Modalidad',value(8))+
    `<div class="descriptive-summary-row"><dt>Precio observado</dt><dd>${offerPrice(x)} · ${esc(value(15))}</dd></div>`+
-   line('Fecha de consulta',value(20));
+   line('Fecha de consulta',dateValue(20));
  }else if(x.tab==='Demanda'){
   summary=line('Dato observado',value(3))+line('Valor y unidad',value(4)+' · '+value(5))+
    line('Base o denominador',value(6))+line('Población',value(7))+line('Fuente',value(14))+
-   line('Fecha de consulta',value(13))+line('Limitación',value(19));
+   line('Fecha de consulta',dateValue(13))+line('Limitación',value(19));
  }
  const sourceIndex=x.tab==='Oferta'?21:x.tab==='Demanda'?15:10;
  const original=headers.map((name,i)=>{
